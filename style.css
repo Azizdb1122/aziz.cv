@@ -1,0 +1,886 @@
+/* ==========================================================================
+   1. المتغيرات والأوضاع القابلة للتخصيص
+   ========================================================================== */
+:root { /* المتغيرات العامة الافتراضية على مستوى الصفحة بالكامل */
+    --font-sans: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif; /* الخط الأساسي للنصوص العربية */
+    --font-mono: 'JetBrains Mono', monospace; /* الخط الأحادي للأرقام والرموز */
+    --font-scale: 1; /* معامل تكبير أو تصغير الخط */
+    --section-gap: 4.5rem; /* المسافة الرأسية بين الأقسام في الوضع المريح */
+    --card-pad: 1.65rem; /* الحشوة الداخلية للبطاقات في الوضع المريح */
+    --motion-duration: 0.45s; /* مدة الحركات الافتراضية */
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1); /* منحنى تسريع وتباطؤ ناعم للحركة */
+}
+
+[data-theme="dark"] { /* ألوان المظهر الداكن */
+    --bg: #0b0d12; /* لون خلفية الصفحة الأساسي */
+    --nav-bg: rgba(11, 13, 18, 0.92); /* لون خلفية الشريط العلوي */
+    --surface: #12161f; /* لون سطح البطاقات والقوائم */
+    --surface-elevated: #171c28; /* لون سطح العناصر البارزة والأزرار النشطة */
+    --text: #f3f5f8; /* لون النص الأساسي */
+    --muted: #9aa3b2; /* لون النصوص الثانوية والوصف */
+    --border: rgba(255, 255, 255, 0.08); /* لون الحدود الرفيعة */
+    --border-strong: rgba(255, 255, 255, 0.16); /* لون الحدود الأوضح عند التفاعل */
+    --accent: #4ea8de; /* اللون المميز الرئيسي */
+    --accent-soft: rgba(78, 168, 222, 0.14); /* خلفية خفيفة مستمدة من اللون المميز */
+}
+
+[data-theme="light"] { /* ألوان المظهر النهاري */
+    --bg: #f8f9fb; /* خلفية فاتحة مريحة للعين */
+    --nav-bg: rgba(248, 249, 251, 0.92); /* خلفية الشريط العلوي في النهاري */
+    --surface: #ffffff; /* لون البطاقات الأبيض */
+    --surface-elevated: #f1f3f7; /* لون السطح المرتفع في النهاري */
+    --text: #111418; /* لون النص الداكن الواضح */
+    --muted: #5b6472; /* لون النصوص الثانوية */
+    --border: rgba(17, 20, 24, 0.09); /* حدود خفيفة داكنة */
+    --border-strong: rgba(17, 20, 24, 0.18); /* حدود أوضح عند التفاعل */
+    --accent: #0f6cbd; /* اللون الأزرق المميز للوضع النهاري */
+    --accent-soft: rgba(15, 108, 189, 0.1); /* خلفية زرقاء شفافة */
+}
+
+[data-theme="graphite"] { /* ألوان مظهر الغرافيتي الهادئ */
+    --bg: #141517; /* خلفية رمادية داكنة */
+    --nav-bg: rgba(20, 21, 23, 0.92); /* خلفية الشريط العلوي للغرافيتي */
+    --surface: #1c1e22; /* سطح البطاقات الرمادي */
+    --surface-elevated: #23262b; /* سطح العناصر البارزة للغرافيتي */
+    --text: #ededef; /* لون النصوص */
+    --muted: #a1a6b0; /* لون النصوص الثانوية */
+    --border: rgba(255, 255, 255, 0.08); /* حدود ناعمة */
+    --border-strong: rgba(255, 255, 255, 0.18); /* حدود أوضح */
+    --accent: #8ab4f8; /* اللون المميز للغرافيتي */
+    --accent-soft: rgba(138, 180, 248, 0.12); /* خلفية خفيفة مميزة */
+}
+
+[data-density="compact"] { /* تعديل المسافات عند اختيار الكثافة المكثفة */
+    --section-gap: 2.75rem; /* تقليل المسافة بين الأقسام */
+    --card-pad: 1.2rem; /* تقليل الحشوة الداخلية للبطاقات */
+}
+
+[data-motion="subtle"] { /* تعديل مدة الحركة عند اختيار النمط الهادئ */
+    --motion-duration: 0.24s; /* جعل الحركات أسرع وأقصر */
+}
+
+[data-motion="none"] { /* إيقاف الحركات عند اختيار بدون حركة */
+    --motion-duration: 0s; /* إلغاء مدة الانتقال بالكامل */
+}
+
+/* ==========================================================================
+   2. الأساسيات والحركات العامة
+   ========================================================================== */
+*, *::before, *::after { /* يشمل جميع العناصر وأشباه العناصر */
+    box-sizing: border-box; /* يحسب الحواف والحشوة ضمن عرض وارتفاع العنصر */
+    margin: 0; /* يزيل الهوامش الافتراضية */
+    padding: 0; /* يزيل الحشوات الافتراضية */
+}
+
+html { /* تنسيق جذر المستند */
+    scroll-behavior: smooth; /* يجعل الانتقال للروابط الداخلية ناعماً */
+    font-size: calc(16px * var(--font-scale)); /* يضبط حجم الخط الأساسي حسب اختيار المستخدم */
+}
+
+[data-motion="none"] html { /* يعطل التمرير السلس عند اختيار بدون حركة */
+    scroll-behavior: auto; /* انتقال فوري دون حركة */
+}
+
+body { /* تنسيق جسم الصفحة */
+    font-family: var(--font-sans); /* يطبق الخط العربي */
+    background-color: var(--bg); /* يطبق لون الخلفية */
+    color: var(--text); /* يطبق لون النص */
+    line-height: 1.72; /* يضبط تباعد الأسطر لسهولة القراءة */
+    transition: background-color var(--motion-duration) var(--motion-ease), /* حركة ناعمة لتغير لون الخلفية */
+                color var(--motion-duration) var(--motion-ease); /* حركة ناعمة لتغير لون النص */
+}
+
+.container { /* حاوية المحتوى الرئيسية */
+    width: 100%; /* تأخذ كامل العرض المتاح حتى الحد الأقصى */
+    max-width: 1120px; /* أقصى عرض للمحتوى */
+    margin: 0 auto; /* يوسّط الحاوية أفقياً */
+    padding: 0 1.25rem; /* مسافة جانبية أمان على الشاشات الصغيرة */
+}
+
+.mono { /* فئة الخط الأحادي للأرقام */
+    font-family: var(--font-mono); /* يستخدم خط الأرقام الواضح */
+}
+
+@keyframes gentleFloat { /* تعريف حركة طفو خفيفة مستمرة */
+    0%, 100% { transform: translateY(0px); } /* يبدأ وينتهي في مكانه الطبيعي */
+    50% { transform: translateY(-3px); } /* يرتفع بمقدار 3 بكسل في منتصف الدورة */
+}
+
+/* شريط تقدم القراءة */
+.progress-track { /* مسار شريط التقدم أعلى الشاشة */
+    position: fixed; /* يثبت في أعلى نافذة المتصفح */
+    top: 0; /* ملتصق بالحافة العلوية */
+    right: 0; /* يبدأ من اليمين */
+    left: 0; /* يمتد إلى اليسار */
+    height: 3px; /* سماكة رفيعة وواضحة */
+    background: transparent; /* خلفية شفافة */
+    z-index: 1500; /* فوق العناصر الأخرى */
+    pointer-events: none; /* لا يمنع النقر على العناصر تحته */
+}
+
+.progress-bar { /* الشريط الملون الذي يتحرك مع التمرير */
+    height: 100%; /* يملأ ارتفاع المسار */
+    width: 0%; /* يبدأ من صفر ويتحدث عبر الجافاسكربت */
+    background: var(--accent); /* يأخذ اللون المميز للثيم الحالي */
+    transform-origin: right center; /* نقطة التمدد من اليمين */
+}
+
+/* ==========================================================================
+   3. الشريط العلوي والتنقل
+   ========================================================================== */
+.topbar { /* الشريط العلوي الثابت */
+    position: sticky; /* يبقى ظاهراً أثناء التمرير */
+    top: 0; /* يثبت في أعلى الشاشة */
+    z-index: 1000; /* فوق محتوى الصفحة */
+    background: var(--nav-bg); /* لون الخلفية حسب الثيم */
+    border-bottom: 1px solid var(--border); /* خط فاصل سفلي خفيف */
+}
+
+.topbar-inner { /* صف عناصر الشريط العلوي */
+    min-height: 64px; /* ارتفاع مريح للشريط */
+    display: flex; /* ترتيب مرن أفقي */
+    align-items: center; /* توسيط العناصر عمودياً */
+    justify-content: space-between; /* توزيع الهوية والتنقل والإعدادات */
+    gap: 1rem; /* مسافة بين المجموعات */
+}
+
+.identity-link { /* رابط الشعار والاسم */
+    display: flex; /* ترتيب الشعار بجانب النص */
+    align-items: center; /* محاذاة رأسية */
+    gap: 0.7rem; /* مسافة بين الشعار والنص */
+    text-decoration: none; /* إزالة الخط السفلي للرابط */
+    color: var(--text); /* لون النص */
+}
+
+.monogram { /* مربع الأحرف المختصرة */
+    width: 36px; /* العرض */
+    height: 36px; /* الارتفاع */
+    border-radius: 10px; /* زوايا دائرية */
+    background: var(--accent-soft); /* خلفية خفيفة بلون التمييز */
+    border: 1px solid var(--border-strong); /* حد واضح */
+    color: var(--accent); /* لون الأحرف */
+    font-weight: 700; /* خط عريض */
+    font-size: 0.9rem; /* حجم الخط */
+    display: grid; /* توسيط شبكي */
+    place-items: center; /* توسيط الأحرف في المنتصف تماماً */
+    animation: gentleFloat 3.6s ease-in-out infinite; /* حركة طفو خفيفة مستمرة للشعار */
+    transition: transform var(--motion-duration) var(--motion-ease), background-color 0.25s ease; /* انتقال ناعم عند التفاعل */
+}
+
+.identity-link:hover .monogram { /* حركة الشعار عند تمرير المؤشر عليه */
+    transform: scale(1.06) rotate(-3deg); /* تكبير بسيط وميل خفيف */
+}
+
+[data-motion="none"] .monogram { /* يوقف حركة الطفو عند اختيار بدون حركة */
+    animation: none; /* إلغاء الحركة المستمرة */
+}
+
+[data-motion="none"] .identity-link:hover .monogram { /* يوقف حركة التحويم عند اختيار بدون حركة */
+    transform: none; /* إلغاء التحويل */
+}
+
+.identity-text strong { /* اسم المستخدم في الشريط العلوي */
+    display: block; /* في سطر مستقل */
+    font-size: 0.95rem; /* حجم الخط */
+    line-height: 1.2; /* تباعد أسطر مضغوط */
+}
+
+.identity-text span { /* الوصف المختصر تحت الاسم */
+    display: block; /* في سطر مستقل */
+    font-size: 0.75rem; /* حجم أصغر */
+    color: var(--muted); /* لون ثانوي */
+}
+
+.section-nav { /* قائمة روابط الأقسام */
+    display: flex; /* ترتيب أفقي */
+    align-items: center; /* توسيط عمودي */
+    gap: 0.25rem; /* مسافة صغيرة بين الروابط */
+    overflow-x: auto; /* تمرير أفقي إذا ضاق العرض */
+    scrollbar-width: none; /* إخفاء شريط التمرير في فايرفوكس */
+}
+
+.section-nav::-webkit-scrollbar { /* إخفاء شريط التمرير في متصفحات كروميوم */
+    display: none; /* إخفاء الشريط */
+}
+
+.section-nav a { /* كل رابط قسم في الشريط العلوي */
+    text-decoration: none; /* بدون خط سفلي */
+    color: var(--muted); /* لون افتراضي هادئ */
+    font-size: 0.84rem; /* حجم مناسب */
+    font-weight: 500; /* وزن متوسط */
+    padding: 0.35rem 0.65rem; /* حشوة داخلية للرابط */
+    border-radius: 8px; /* زوايا ناعمة */
+    white-space: nowrap; /* يمنع التفاف الكلمة لسطرين */
+    transition: color var(--motion-duration) var(--motion-ease), /* حركة تغير اللون */
+                background-color var(--motion-duration) var(--motion-ease), /* حركة تغير الخلفية */
+                transform var(--motion-duration) var(--motion-ease); /* حركة إزاحة خفيفة */
+}
+
+.section-nav a:hover, /* عند تمرير المؤشر على رابط القسم */
+.section-nav a.is-active { /* أو عندما يكون القسم نشطاً أثناء القراءة */
+    color: var(--text); /* إبراز النص */
+    background: var(--surface-elevated); /* خلفية بارزة خفيفة */
+}
+
+.section-nav a:hover { /* حركة ارتفاع بسيطة عند التحويم */
+    transform: translateY(-1px); /* صعود 1 بكسل */
+}
+
+.section-nav a.is-active { /* تمييز إضافي للقسم النشط */
+    color: var(--accent); /* لون التمييز */
+}
+
+[data-motion="none"] .section-nav a:hover { /* إلغاء حركة التحويم في وضع بدون حركة */
+    transform: none; /* بدون إزاحة */
+}
+
+.icon-btn { /* زر الإعدادات */
+    display: inline-flex; /* ترتيب مرن للأيقونة والنص */
+    align-items: center; /* توسيط عمودي */
+    gap: 0.45rem; /* مسافة بين الترس والنص */
+    background: var(--surface); /* خلفية الزر */
+    color: var(--text); /* لون النص */
+    border: 1px solid var(--border); /* حد خفيف */
+    padding: 0.45rem 0.85rem; /* حشوة الزر */
+    border-radius: 10px; /* زوايا دائرية */
+    font-family: var(--font-sans); /* الخط العربي */
+    font-size: 0.85rem; /* حجم الخط */
+    font-weight: 500; /* وزن الخط */
+    cursor: pointer; /* مؤشر يد عند التحويم */
+    transition: border-color var(--motion-duration) var(--motion-ease), /* انتقال لون الحد */
+                background-color var(--motion-duration) var(--motion-ease), /* انتقال الخلفية */
+                transform var(--motion-duration) var(--motion-ease); /* انتقال الحركة */
+}
+
+.icon-btn:hover { /* حالة التحويم على زر الإعدادات */
+    border-color: var(--border-strong); /* حد أوضح */
+    background: var(--surface-elevated); /* خلفية أفتح/أبرز */
+    transform: translateY(-1px); /* حركة صعود بسيطة */
+}
+
+.icon-btn:hover .gear-icon { /* دوران الترس عند التحويم على الزر */
+    transform: rotate(90deg); /* تدوير الترس 90 درجة */
+}
+
+.gear-icon { /* أيقونة الترس */
+    display: inline-block; /* يسمح بتطبيق التحويلات الدورانية */
+    transition: transform var(--motion-duration) var(--motion-ease); /* حركة دوران ناعمة */
+}
+
+[data-motion="none"] .icon-btn:hover, /* إلغاء حركة الزر في وضع بدون حركة */
+[data-motion="none"] .icon-btn:hover .gear-icon { /* إلغاء دوران الترس في وضع بدون حركة */
+    transform: none; /* بدون تحويل */
+}
+
+/* ==========================================================================
+   4. قائمة الإعدادات (سلسة وقابلة للتمرير)
+   ========================================================================== */
+.drawer-backdrop { /* الخلفية المظللة الخفيفة خلف قائمة الإعدادات */
+    position: fixed; /* تغطي كامل الشاشة */
+    inset: 0; /* أعلى وأسفل ويمين ويسار 0 */
+    background: rgba(0, 0, 0, 0.35); /* شفافية خفيفة */
+    z-index: 1300; /* تحت القائمة وفوق المحتوى */
+    opacity: 0; /* مخفية افتراضياً */
+    pointer-events: none; /* لا تلتقط النقرات وهي مغلقة */
+    transition: opacity var(--motion-duration) var(--motion-ease); /* حركة ظهور واختفاء ناعمة */
+}
+
+.drawer-backdrop.is-open { /* حالة الخلفية عندما تكون الإعدادات مفتوحة */
+    opacity: 1; /* ظاهرة */
+    pointer-events: auto; /* تقبل النقر لإغلاق القائمة */
+}
+
+.settings-drawer { /* نافذة الإعدادات القابلة للتمرير */
+    position: fixed; /* ثابتة بالنسبة للنافذة */
+    top: 72px; /* أسفل الشريط العلوي مباشرة */
+    left: 1.25rem; /* مسافة من اليسار */
+    width: min(360px, calc(100vw - 2.5rem)); /* عرض مناسب ولا يتجاوز عرض الشاشة */
+    max-height: calc(100dvh - 92px); /* حد أقصى للارتفاع يسمح بالتمرير الداخلي دائماً */
+    overflow-y: auto; /* يفعّل التمرير العمودي داخل القائمة عند زيادة المحتوى */
+    overflow-x: hidden; /* يمنع التمرير الأفقي غير المرغوب */
+    -webkit-overflow-scrolling: touch; /* تمرير سلس على الأجهزة اللمسية */
+    overscroll-behavior: contain; /* يمنع تسرب التمرير للصفحة الخلفية */
+    background: var(--surface); /* لون سطح القائمة */
+    border: 1px solid var(--border-strong); /* حد واضح */
+    border-radius: 16px; /* زوايا دائرية */
+    padding: 1.25rem; /* حشوة داخلية */
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28); /* ظل يبرز عمق القائمة */
+    z-index: 1400; /* فوق الخلفية والشريط */
+    opacity: 0; /* مخفية قبل الفتح */
+    transform: translateY(-12px) scale(0.98); /* إزاحة وتصغير بسيط قبل الفتح */
+    pointer-events: none; /* غير قابلة للتفاعل وهي مغلقة */
+    transition: opacity var(--motion-duration) var(--motion-ease), /* حركة الشفافية */
+                transform var(--motion-duration) var(--motion-ease); /* حركة الانزلاق والتكبير */
+}
+
+.settings-drawer.is-open { /* حالة قائمة الإعدادات عند الفتح */
+    opacity: 1; /* ظاهرة بالكامل */
+    transform: translateY(0) scale(1); /* في موقعها وحجمها الطبيعي */
+    pointer-events: auto; /* قابلة للنقر والتمرير */
+}
+
+[data-motion="none"] .drawer-backdrop, /* إيقاف حركة الخلفية في وضع بدون حركة */
+[data-motion="none"] .settings-drawer { /* إيقاف حركة القائمة في وضع بدون حركة */
+    transition: none; /* بدون انتقال زمني */
+    transform: none; /* بدون تحويل */
+}
+
+.settings-header { /* رأس قائمة الإعدادات */
+    display: flex; /* ترتيب أفقي */
+    align-items: center; /* توسيط عمودي */
+    justify-content: space-between; /* العنوان على جهة وزر الإغلاق على الجهة الأخرى */
+    padding-bottom: 0.85rem; /* مسافة سفلية */
+    margin-bottom: 1rem; /* مسافة قبل أول خيار */
+    border-bottom: 1px solid var(--border); /* خط فاصل سفلي */
+}
+
+.settings-header h2 { /* عنوان القائمة */
+    font-size: 1rem; /* حجم مناسب */
+    font-weight: 600; /* وزن متوسط مائل للثقل */
+}
+
+.close-btn { /* زر الإغلاق ✕ */
+    background: transparent; /* بدون خلفية */
+    border: 1px solid var(--border); /* حد خفيف */
+    color: var(--muted); /* لون هادئ */
+    width: 30px; /* العرض */
+    height: 30px; /* الارتفاع */
+    border-radius: 8px; /* زوايا ناعمة */
+    cursor: pointer; /* مؤشر يد */
+    transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; /* حركة تفاعل */
+}
+
+.close-btn:hover { /* عند التحويم على زر الإغلاق */
+    color: var(--text); /* لون أوضح */
+    border-color: var(--border-strong); /* حد أوضح */
+    transform: rotate(90deg); /* دوران لطيف عند التحويم */
+}
+
+[data-motion="none"] .close-btn:hover { /* إلغاء دوران زر الإغلاق في وضع بدون حركة */
+    transform: none; /* بدون دوران */
+}
+
+.setting-group { /* حاوية كل إعداد */
+    margin-bottom: 1.1rem; /* مسافة بين الإعدادات */
+}
+
+.setting-label { /* عنوان كل إعداد */
+    display: block; /* سطر مستقل */
+    font-size: 0.85rem; /* حجم الخط */
+    font-weight: 600; /* خط واضح */
+    margin-bottom: 0.45rem; /* مسافة قبل الأزرار */
+}
+
+.setting-desc { /* شرح الإعداد */
+    font-size: 0.78rem; /* حجم صغير */
+    color: var(--muted); /* لون ثانوي */
+    margin-top: 0.15rem; /* مسافة بسيطة أعلى الشرح */
+}
+
+.segmented { /* حاوية الأزرار المقسمة */
+    display: grid; /* تقسيم شبكي متساوٍ */
+    grid-auto-flow: column; /* ترتيب أفقي في عمود لكل زر */
+    grid-auto-columns: 1fr; /* عرض متساوٍ لكل زر */
+    gap: 0.3rem; /* مسافة صغيرة بين الأزرار */
+    background: var(--bg); /* خلفية داكنة/فاتحة للحاوية */
+    padding: 0.25rem; /* حشوة داخلية */
+    border-radius: 10px; /* زوايا دائرية */
+    border: 1px solid var(--border); /* حد رفيع */
+}
+
+.seg-btn { /* زر داخل المجموعة المقسمة */
+    background: transparent; /* خلفية شفافة افتراضياً */
+    border: none; /* بدون حدود */
+    color: var(--muted); /* لون نص هادئ */
+    padding: 0.4rem 0.5rem; /* حشوة الزر */
+    border-radius: 8px; /* زوايا ناعمة */
+    font-family: var(--font-sans); /* الخط العربي */
+    font-size: 0.82rem; /* حجم الخط */
+    font-weight: 500; /* وزن متوسط */
+    cursor: pointer; /* مؤشر يد */
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease; /* حركة سلسة عند الاختيار */
+}
+
+.seg-btn:hover { /* عند تمرير المؤشر على زر الخيار */
+    color: var(--text); /* لون نص أوضح */
+}
+
+.seg-btn.is-selected { /* الزر المختار حالياً */
+    background: var(--surface-elevated); /* إبراز خلفية الزر المختار */
+    color: var(--accent); /* تلوين النص بلون التمييز */
+    font-weight: 600; /* خط أعرض للوضوح */
+}
+
+.toggle-row { /* صف المفتاح التبديلي */
+    display: flex; /* ترتيب أفقي */
+    align-items: center; /* توسيط عمودي */
+    justify-content: space-between; /* النص يمين والمفتاح يسار */
+    gap: 1rem; /* مسافة بينهما */
+}
+
+.switch-input { /* مفتاح التبديل */
+    width: 40px; /* العرض */
+    height: 22px; /* الارتفاع */
+    accent-color: var(--accent); /* لون المفتاح حسب الثيم */
+    cursor: pointer; /* مؤشر يد */
+}
+
+.settings-footer { /* أزرار أسفل قائمة الإعدادات */
+    display: flex; /* ترتيب أفقي */
+    justify-content: space-between; /* توزيع الزرين */
+    gap: 0.6rem; /* مسافة بينهما */
+    padding-top: 0.85rem; /* مسافة علوية */
+    border-top: 1px solid var(--border); /* خط فاصل علوي */
+}
+
+/* ==========================================================================
+   5. الأقسام والبطاقات والحركات المنطقية
+   ========================================================================== */
+.page-main { /* حاوية المحتوى الرئيسي */
+    padding-top: 2.5rem; /* مسافة أعلى المحتوى */
+    padding-bottom: 3rem; /* مسافة أسفل المحتوى */
+}
+
+.hero { /* قسم المقدمة والبيانات */
+    display: grid; /* تقسيم عمودي */
+    grid-template-columns: 1.45fr 0.95fr; /* عمود النبذة أوسع من بطاقة البيانات */
+    gap: 1.5rem; /* مسافة بين العمودين */
+    align-items: start; /* محاذاة من الأعلى */
+    padding-bottom: var(--section-gap); /* مسافة سفلية حسب الكثافة */
+    border-bottom: 1px solid var(--border); /* خط فاصل أسفل المقدمة */
+}
+
+.eyebrow { /* السطر التعريفي أعلى العنوان الرئيسي */
+    font-size: 0.85rem; /* حجم خط مناسب */
+    color: var(--accent); /* لون التمييز */
+    font-weight: 500; /* وزن متوسط */
+    margin-bottom: 0.5rem; /* مسافة أسفل السطر */
+}
+
+.hero h1 { /* العنوان الرئيسي للاسم */
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem); /* حجم متجاوب مع الشاشة */
+    font-weight: 700; /* خط عريض */
+    line-height: 1.25; /* تباعد أسطر متوازن */
+    margin-bottom: 0.9rem; /* مسافة أسفل العنوان */
+}
+
+.hero-lead { /* الفقرة التعريفية في المقدمة */
+    color: var(--muted); /* لون ثانوي مريح للقراءة */
+    font-size: 0.98rem; /* حجم خط مناسب */
+    margin-bottom: 1.4rem; /* مسافة أسفل الفقرة */
+}
+
+.hero-actions { /* مجموعة أزرار المقدمة */
+    display: flex; /* ترتيب مرن للأزرار */
+    flex-wrap: wrap; /* التفاف الأزرار عند صغر الشاشة */
+    gap: 0.65rem; /* مسافة بين الأزرار */
+}
+
+.btn-solid, /* الزر الأساسي الممتلئ */
+.btn-outline, /* الزر ذو الإطار */
+.btn-ghost { /* الزر الشفاف الخفيف */
+    display: inline-flex; /* ترتيب داخلي مرن */
+    align-items: center; /* توسيط عمودي */
+    justify-content: center; /* توسيط أفقي */
+    padding: 0.6rem 1.1rem; /* حشوة مريحة */
+    border-radius: 10px; /* زوايا دائرية */
+    font-family: var(--font-sans); /* الخط العربي */
+    font-size: 0.88rem; /* حجم الخط */
+    font-weight: 600; /* خط واضح */
+    cursor: pointer; /* مؤشر يد */
+    transition: transform var(--motion-duration) var(--motion-ease), /* حركة صعود أو ضغط */
+                background-color var(--motion-duration) var(--motion-ease), /* حركة تغير الخلفية */
+                border-color var(--motion-duration) var(--motion-ease); /* حركة تغير الحد */
+}
+
+.btn-solid { /* تنسيق الزر الأساسي */
+    background: var(--accent); /* لون التمييز */
+    color: #0b0d12; /* نص داكن للتباين في الداكن */
+    border: 1px solid var(--accent); /* حد مطابق */
+}
+
+[data-theme="light"] .btn-solid { /* لون نص الزر الأساسي في الثيم النهاري */
+    color: #ffffff; /* نص أبيض واضح على الأزرق */
+}
+
+.btn-solid:hover { /* حركة الزر الأساسي عند التحويم */
+    transform: translateY(-2px); /* ارتفاع طفيف للأعلى */
+}
+
+.btn-solid:active, /* حركة الزر الأساسي عند الضغط */
+.btn-outline:active { /* حركة الزر ذي الإطار عند الضغط */
+    transform: scale(0.98); /* انكماش خفيف يعطي إحساس الضغط الحقيقي */
+}
+
+.btn-outline { /* تنسيق الزر ذي الإطار */
+    background: var(--surface); /* خلفية البطاقة */
+    color: var(--text); /* لون النص */
+    border: 1px solid var(--border-strong); /* حد واضح */
+}
+
+.btn-outline:hover { /* حركة الزر ذي الإطار عند التحويم */
+    border-color: var(--accent); /* تلوين الحد بلون التمييز */
+    transform: translateY(-2px); /* ارتفاع طفيف للأعلى */
+}
+
+.btn-ghost { /* تنسيق الزر الخفيف */
+    background: transparent; /* بدون خلفية */
+    color: var(--muted); /* لون هادئ */
+    border: 1px solid var(--border); /* حد خفيف */
+}
+
+.btn-ghost:hover { /* عند التحويم على الزر الخفيف */
+    color: var(--text); /* لون نص أوضح */
+}
+
+[data-motion="none"] .btn-solid:hover, /* إيقاف حركة التحويم في وضع بدون حركة */
+[data-motion="none"] .btn-outline:hover, /* إيقاف حركة التحويم في وضع بدون حركة */
+[data-motion="none"] .btn-solid:active, /* إيقاف حركة الضغط في وضع بدون حركة */
+[data-motion="none"] .btn-outline:active { /* إيقاف حركة الضغط في وضع بدون حركة */
+    transform: none; /* بدون تحويل */
+}
+
+.meta-card { /* بطاقة البيانات الشخصية */
+    background: var(--surface); /* لون سطح البطاقة */
+    border: 1px solid var(--border); /* حد رفيع */
+    border-radius: 14px; /* زوايا دائرية */
+    padding: 1.1rem 1.25rem; /* حشوة داخلية */
+    transition: border-color var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease); /* انتقال ناعم */
+}
+
+.meta-card:hover { /* حركة خفيفة لبطاقة البيانات عند التحويم */
+    border-color: var(--border-strong); /* حد أوضح */
+    transform: translateY(-2px); /* ارتفاع بسيط */
+}
+
+[data-motion="none"] .meta-card:hover { /* إلغاء حركة بطاقة البيانات في وضع بدون حركة */
+    transform: none; /* بدون تحويل */
+}
+
+.meta-item { /* سطر معلومة داخل بطاقة البيانات */
+    display: flex; /* العنوان يمين والقيمة يسار */
+    justify-content: space-between; /* توزيع طرفي */
+    align-items: baseline; /* محاذاة أسطر متوازنة */
+    gap: 1rem; /* مسافة بين العنوان والقيمة */
+    padding: 0.65rem 0; /* مسافة رأسية للسطر */
+    border-bottom: 1px solid var(--border); /* خط فاصل بين الأسطر */
+    font-size: 0.88rem; /* حجم الخط */
+}
+
+.meta-item:last-child { /* آخر سطر في البطاقة */
+    border-bottom: none; /* إزالة الخط السفلي من آخر سطر */
+}
+
+.meta-item span { /* تسمية المعلومة */
+    color: var(--muted); /* لون ثانوي */
+}
+
+.meta-item strong { /* قيمة المعلومة */
+    font-weight: 600; /* خط واضح */
+    text-align: left; /* محاذاة القيمة لليسار */
+}
+
+.doc-section { /* كل قسم رئيسي في السيرة الذاتية */
+    padding-top: var(--section-gap); /* مسافة علوية حسب الكثافة */
+}
+
+.section-header { /* رأس كل قسم */
+    display: flex; /* الرقم بجانب العنوان */
+    align-items: baseline; /* محاذاة على خط الأساس */
+    gap: 0.75rem; /* مسافة بين الرقم والعنوان */
+    margin-bottom: 1.25rem; /* مسافة قبل البطاقات */
+}
+
+.section-index { /* رقم القسم مثل 01 و 02 */
+    font-family: var(--font-mono); /* خط الأرقام */
+    font-size: 0.82rem; /* حجم صغير ومرتب */
+    color: var(--accent); /* لون التمييز */
+}
+
+.section-header h2 { /* عنوان القسم */
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem); /* حجم متجاوب */
+    font-weight: 700; /* خط عريض */
+}
+
+.grid-2 { /* شبكة عمودين */
+    display: grid; /* تخطيط شبكي */
+    grid-template-columns: repeat(2, 1fr); /* عمودان متساويان */
+    gap: 1rem; /* مسافة بين البطاقات */
+}
+
+.grid-3 { /* شبكة ثلاثة أعمدة */
+    display: grid; /* تخطيط شبكي */
+    grid-template-columns: repeat(3, 1fr); /* ثلاثة أعمدة متساوية */
+    gap: 1rem; /* مسافة بين البطاقات */
+}
+
+.mt-4 { /* مسافة علوية إضافية */
+    margin-top: 1rem; /* 1rem فوق الشبكة */
+}
+
+.card { /* البطاقة القياسية للمحتوى */
+    background: var(--surface); /* لون سطح البطاقة */
+    border: 1px solid var(--border); /* حد خفيف */
+    border-radius: 14px; /* زوايا دائرية */
+    padding: var(--card-pad); /* حشوة داخلية تتغير حسب الكثافة */
+    transition: border-color var(--motion-duration) var(--motion-ease), /* حركة تغير الحد */
+                transform var(--motion-duration) var(--motion-ease); /* حركة الارتفاع والتفاعل */
+}
+
+.card:hover { /* حركة البطاقة عند تمرير الفأرة */
+    border-color: var(--border-strong); /* حد أوضح */
+    transform: translateY(-4px); /* ارتفاع 4 بكسل للأعلى */
+}
+
+[data-motion="none"] .card:hover { /* إلغاء حركة البطاقة في وضع بدون حركة */
+    transform: none; /* بدون تحويل */
+}
+
+.card h3 { /* عنوان البطاقة */
+    font-size: 1.05rem; /* حجم مناسب */
+    font-weight: 600; /* وزن متوسط مائل للثقل */
+    margin-bottom: 0.55rem; /* مسافة أسفل العنوان */
+}
+
+.card p { /* نص الفقرة داخل البطاقة */
+    color: var(--muted); /* لون ثانوي مريح */
+    font-size: 0.94rem; /* حجم خط مناسب */
+}
+
+.clean-list { /* قائمة نقطية مرتبة */
+    list-style: none; /* إزالة النقاط الافتراضية */
+    color: var(--muted); /* لون نص هادئ */
+    font-size: 0.94rem; /* حجم خط مناسب */
+}
+
+.clean-list li { /* كل عنصر في القائمة */
+    position: relative; /* مرجع للشرطة الجانبية */
+    padding-right: 1.1rem; /* مساحة للشرطة في اليمين */
+    margin-bottom: 0.45rem; /* مسافة بين العناصر */
+    transition: transform 0.2s ease, color 0.2s ease; /* حركة خفيفة عند التحويم على السطر */
+}
+
+.clean-list li:hover { /* تمييز السطر عند تمرير الفأرة عليه */
+    color: var(--text); /* لون نص أوضح */
+    transform: translateX(-3px); /* إزاحة خفيفة جداً لليسار في العربية */
+}
+
+[data-motion="none"] .clean-list li:hover { /* إلغاء حركة السطر في وضع بدون حركة */
+    transform: none; /* بدون إزاحة */
+}
+
+.clean-list li:last-child { /* آخر عنصر في القائمة */
+    margin-bottom: 0; /* بدون مسافة سفلية زائدة */
+}
+
+.clean-list li::before { /* الشرطة المميزة قبل كل عنصر */
+    content: "—"; /* رمز الشرطة */
+    position: absolute; /* وضع ثابت بالنسبة للعنصر */
+    right: 0; /* على الحافة اليمنى */
+    color: var(--accent); /* لون التمييز */
+}
+
+.metric-top { /* رأس بطاقة القياس أو اللغة */
+    display: flex; /* العنوان يمين والقيمة يسار */
+    justify-content: space-between; /* توزيع طرفي */
+    align-items: center; /* توسيط عمودي */
+    gap: 0.75rem; /* مسافة بينهما */
+    margin-bottom: 0.45rem; /* مسافة سفلية */
+}
+
+.metric-top h3 { /* عنوان القياس */
+    margin-bottom: 0; /* إزالة الهامش السفلي لأن الحاوية تضبطه */
+}
+
+.metric-value { /* قيمة القياس أو مستوى اللغة */
+    color: var(--accent); /* لون التمييز */
+    font-weight: 600; /* خط واضح */
+    font-size: 0.92rem; /* حجم مناسب */
+}
+
+.ratio-bar { /* مسار شريط النسبة */
+    height: 6px; /* ارتفاع الشريط */
+    background: var(--surface-elevated); /* لون المسار الخلفي */
+    border-radius: 999px; /* حواف دائرية كاملة */
+    overflow: hidden; /* يقص الزائد عن المسار */
+    margin-top: 0.9rem; /* مسافة أعلى الشريط */
+}
+
+.ratio-bar span { /* الجزء الممتلئ من شريط النسبة */
+    display: block; /* عنصر كتلي */
+    height: 100%; /* يملأ ارتفاع المسار */
+    width: 0%; /* يبدأ من 0% ويتحرك للنسبة المطلوبة */
+    background: var(--accent); /* لون التمييز */
+    border-radius: 999px; /* حواف دائرية كاملة */
+    transition: width calc(var(--motion-duration) * 1.8) var(--motion-ease); /* حركة امتلاء ناعمة */
+}
+
+.tags { /* حاوية الوسوم مثل البحور والمهارات */
+    display: flex; /* ترتيب مرن للوسوم */
+    flex-wrap: wrap; /* التفاف الوسوم عند امتلاء الصف */
+    gap: 0.45rem; /* مسافة بين الوسوم */
+    margin-top: 0.85rem; /* مسافة أعلى الوسوم */
+}
+
+.tags span { /* كل وسم منفرد */
+    font-size: 0.84rem; /* حجم خط مناسب */
+    background: var(--surface-elevated); /* خلفية الوسم */
+    border: 1px solid var(--border); /* حد خفيف */
+    color: var(--text); /* لون النص */
+    padding: 0.35rem 0.7rem; /* حشوة الوسم */
+    border-radius: 8px; /* زوايا ناعمة */
+    transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease; /* حركة تفاعل للوسم */
+}
+
+.tags span:hover { /* حركة الوسم عند التحويم */
+    border-color: var(--accent); /* حد بلون التمييز */
+    transform: translateY(-2px) scale(1.02); /* ارتفاع وتكبير طفيف جداً */
+}
+
+[data-motion="none"] .tags span:hover { /* إلغاء حركة الوسم في وضع بدون حركة */
+    transform: none; /* بدون تحويل */
+}
+
+/* حركة الظهور المتدرجة للعناصر */
+.stagger-item { /* عنصر يدخل بتدرج عند ظهور القسم */
+    opacity: 0; /* مخفي قبل الظهور */
+    transform: translateY(16px); /* مزاح للأسفل قليلاً قبل الظهور */
+    transition: opacity var(--motion-duration) var(--motion-ease), /* حركة الشفافية */
+                transform var(--motion-duration) var(--motion-ease); /* حركة الصعود لمكانه */
+    transition-delay: var(--stagger-delay, 0ms); /* تأخير متدرج بين بطاقة وأخرى */
+}
+
+.reveal-group.is-visible .stagger-item { /* حالة العناصر عندما يصبح القسم مرئياً */
+    opacity: 1; /* يظهر بالكامل */
+    transform: translateY(0); /* يستقر في مكانه الطبيعي */
+}
+
+[data-motion="none"] .stagger-item { /* إظهار مباشر بدون حركة في وضع بدون حركة */
+    opacity: 1; /* ظاهر فوراً */
+    transform: none; /* بدون إزاحة */
+    transition: none; /* بدون انتقال */
+    transition-delay: 0ms; /* بدون تأخير */
+}
+
+/* ==========================================================================
+   6. زر العودة للأعلى والتذييل والإشعار والطباعة
+   ========================================================================== */
+.scroll-top-btn { /* زر العودة إلى أعلى الصفحة */
+    position: fixed; /* ثابت في زاوية الشاشة */
+    bottom: 1.35rem; /* مسافة من الأسفل */
+    left: 1.35rem; /* مسافة من اليسار */
+    width: 40px; /* العرض */
+    height: 40px; /* الارتفاع */
+    border-radius: 10px; /* زوايا دائرية */
+    background: var(--surface-elevated); /* خلفية بارزة */
+    color: var(--text); /* لون السهم */
+    border: 1px solid var(--border-strong); /* حد واضح */
+    font-size: 1rem; /* حجم السهم */
+    font-weight: 700; /* خط عريض */
+    cursor: pointer; /* مؤشر يد */
+    z-index: 1100; /* فوق المحتوى */
+    opacity: 0; /* مخفي قبل التمرير للأسفل */
+    transform: translateY(12px); /* مزاح للأسفل */
+    pointer-events: none; /* غير قابل للنقر وهو مخفي */
+    transition: opacity var(--motion-duration) var(--motion-ease), /* حركة الظهور */
+                transform var(--motion-duration) var(--motion-ease), /* حركة الصعود */
+                border-color 0.2s ease; /* حركة تغير الحد */
+}
+
+.scroll-top-btn.is-visible { /* يظهر الزر بعد تجاوز مسافة تمرير معينة */
+    opacity: 1; /* ظاهر */
+    transform: translateY(0); /* في مكانه */
+    pointer-events: auto; /* قابل للنقر */
+}
+
+.scroll-top-btn:hover { /* حركة الزر عند التحويم */
+    border-color: var(--accent); /* حد بلون التمييز */
+    color: var(--accent); /* تلوين السهم */
+    transform: translateY(-2px); /* ارتفاع طفيف */
+}
+
+[data-motion="none"] .scroll-top-btn { /* إلغاء حركة الزر في وضع بدون حركة */
+    transition: none; /* بدون انتقال */
+    transform: none; /* بدون تحويل */
+}
+
+.footer { /* تذييل الصفحة */
+    border-top: 1px solid var(--border); /* خط فاصل علوي */
+    padding: 1.5rem 0; /* حشوة رأسية */
+    color: var(--muted); /* لون نص هادئ */
+    font-size: 0.86rem; /* حجم خط مناسب */
+}
+
+.footer-inner { /* صف عناصر التذييل */
+    display: flex; /* ترتيب أفقي */
+    justify-content: space-between; /* توزيع على الطرفين */
+    flex-wrap: wrap; /* التفاف عند صغر الشاشة */
+    gap: 0.75rem; /* مسافة بين العناصر */
+}
+
+.toast { /* رسالة الإشعار المنبثقة */
+    position: fixed; /* ثابتة في أسفل الشاشة */
+    bottom: 1.25rem; /* مسافة من الأسفل */
+    left: 50%; /* تبدأ من المنتصف الأفقي */
+    transform: translateX(-50%) translateY(20px); /* توسيط أفقي وإزاحة للأسفل قبل الظهور */
+    background: var(--surface-elevated); /* خلفية الإشعار */
+    color: var(--text); /* لون نص الإشعار */
+    border: 1px solid var(--border-strong); /* حد واضح */
+    padding: 0.6rem 1.1rem; /* حشوة داخلية */
+    border-radius: 10px; /* زوايا دائرية */
+    font-size: 0.86rem; /* حجم الخط */
+    font-weight: 500; /* وزن متوسط */
+    opacity: 0; /* مخفية افتراضياً */
+    pointer-events: none; /* لا تمنع التفاعل مع ما تحتها */
+    transition: opacity 0.2s ease, transform 0.2s ease; /* حركة ظهور سريعة ونظيفة */
+    z-index: 2000; /* في أعلى طبقة */
+}
+
+.toast.is-shown { /* حالة الإشعار عند ظهوره */
+    opacity: 1; /* ظاهر */
+    transform: translateX(-50%) translateY(0); /* يستقر في مكانه */
+}
+
+@media (max-width: 900px) { /* تعديلات الشاشات المتوسطة والصغيرة */
+    .hero, /* جعل المقدمة عموداً واحداً */
+    .grid-2, /* جعل شبكة العمودين عموداً واحداً */
+    .grid-3 { /* جعل شبكة الأعمدة الثلاثة عموداً واحداً */
+        grid-template-columns: 1fr; /* عمود واحد كامل العرض */
+    }
+
+    .section-nav { /* إخفاء قائمة الأقسام العلوية في الشاشات الضيقة لعدم الازدحام */
+        display: none; /* إخفاء */
+    }
+}
+
+@media print { /* تنسيق خاص عند الطباعة أو حفظ PDF */
+    .progress-track, /* إخفاء شريط التقدم في الطباعة */
+    .topbar, /* إخفاء الشريط العلوي في الطباعة */
+    .drawer-backdrop, /* إخفاء الخلفية في الطباعة */
+    .settings-drawer, /* إخفاء قائمة الإعدادات في الطباعة */
+    .hero-actions, /* إخفاء أزرار النسخ في الطباعة */
+    .scroll-top-btn, /* إخفاء زر العودة للأعلى في الطباعة */
+    .toast { /* إخفاء الإشعار في الطباعة */
+        display: none !important; /* إخفاء إجباري أثناء الطباعة */
+    }
+
+    body { /* خلفية ونص مناسب للورق */
+        background: #fff !important; /* ورق أبيض */
+        color: #000 !important; /* حبر أسود */
+    }
+
+    .card, /* تنسيق البطاقات للطباعة */
+    .meta-card { /* تنسيق بطاقة البيانات للطباعة */
+        border: 1px solid #ccc !important; /* حد رمادي واضح للطباعة */
+        break-inside: avoid; /* يمنع انقسام البطاقة بين صفحتين */
+    }
+
+    .stagger-item { /* إظهار جميع العناصر فوراً عند الطباعة */
+        opacity: 1 !important; /* ظاهر بالكامل */
+        transform: none !important; /* بدون إزاحة */
+    }
+
+    .ratio-bar span { /* إظهار النسب كاملة عند الطباعة */
+        width: var(--target-w, 100%) !important; /* عرض ممتلئ */
+    }
+}
